@@ -52,7 +52,7 @@ with row1_col1:
     df_map = pd.DataFrame(data['provinces'])
     # Bubble map sizing based on unemployment rate
     fig_map = px.scatter_geo(df_map, lat='lat', lon='lon', color='Unemployment_Rate',
-                             size='Unemployment_Rate', hover_name='Province',
+                             hover_name='Province',
                              color_continuous_scale='Reds', template='plotly_dark',
                              projection='mercator', scope='africa')
     fig_map.update_geos(center=dict(lat=-29, lon=24), projection_scale=4, showcountries=True, countrycolor="Gray")
