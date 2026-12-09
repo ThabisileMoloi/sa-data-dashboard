@@ -6,6 +6,7 @@ import plotly.express as px
 
 st.set_page_config(page_title="SA Labour Dashboard", layout="wide")
 
+# Custom CSS for KPI cards & Footer
 st.markdown("""
 <style>
 .kpi-container { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
@@ -13,6 +14,7 @@ st.markdown("""
 .kpi-title { color: #A0A0B0; font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 5px; }
 .kpi-value { color: #4C72B0; font-size: 28px; font-weight: bold; margin: 0; }
 .kpi-subtitle { color: #FF6B6B; font-size: 12px; margin-top: 5px; }
+.footer { text-align: center; color: #888; font-size: 12px; padding-top: 30px; padding-bottom: 20px; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -23,20 +25,17 @@ def load_data():
 
 df_raw = load_data()
 
-# --- SIDEBAR FILTERS (CHECKBOXES) ---
+# --- SIDEBAR FILTERS ---
 st.sidebar.header("🎛️ Dashboard Filters")
 
-# Province Checkboxes
 st.sidebar.subheader("Province")
 all_provinces = sorted(df_raw['Province'].unique())
 selected_provinces = [prov for prov in all_provinces if st.sidebar.checkbox(prov, value=True)]
 
-# Gender Checkboxes
 st.sidebar.subheader("Gender")
 all_genders = sorted(df_raw['Gender'].unique())
 selected_genders = [gen for gen in all_genders if st.sidebar.checkbox(gen, value=True)]
 
-# Population Group Checkboxes
 st.sidebar.subheader("Population Group")
 all_races = sorted(df_raw['Race'].unique())
 selected_races = [race for race in all_races if st.sidebar.checkbox(race, value=True)]
@@ -139,4 +138,34 @@ with row2_col3:
     st.plotly_chart(fig_sector, use_container_width=True)
 
 st.divider()
-st.caption("Dashboard by Thabisile Moloi | Data processed via Python (Pandas) and visualised with Streamlit.")
+
+# --- NEW: RAW DATA TABLE & DOWNLOAD BUTTON ---
+st.subheader("📊 Detailed Provincial Data Table")
+st.markdown("This table shows the exact weighted numbers behind the charts above, based on your sidebar filters.")
+
+# Calculate the aggregate table
+table_data = df.groupby('Province').apply(lambda x: pd.Series({
+    'Employed (Millions)': x.loc[x['Status'] == 'Employed', 'Weight'].sum() / 1e6,
+    'Unemployed (Millions)': x.loc[x['Status'] == 'Unemployed', 'Weight'].sum() / 1e6,
+    'Unemployment Rate (%)': get_rate(x)
+})).reset_index()
+
+# Format the numbers to look clean (2 decimal places)
+table_data['Employed (Millions)'] = table_data['Employed (Millions)'].round(2)
+table_data['Unemployed (Millions)'] = table_data['Unemployed (Millions)'].round(2)
+table_data['Unemployment Rate (%)'] = table_data['Unemployment Rate (%)'].round(1)
+
+# Display the table
+st.dataframe(table_data.sort_values('Unemployment Rate (%)', ascending=False), use_container_width=True, hide_index=True)
+
+# Add a Download Button
+csv = table_data.to_csv(index=False).encode('utf-8')
+st.download_button(
+    label="📥 Download Data as CSV",
+    data=csv,
+    file_name='sa_labour_data_filtered.csv',
+    mime='text/csv',
+)
+
+# --- FOOTER ---
+st.markdown('<div class="footer">Built with ❤️ using Python, Streamlit & Plotly | Data from Statistics South Africa</div>', unsafe_allow_html=True)
