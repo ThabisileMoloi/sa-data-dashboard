@@ -3,19 +3,6 @@ import pandas as pd
 import json
 import numpy as np
 
-# Coordinates for the map
-PROVINCE_COORDS = {
-    'Eastern Cape': {'lat': -32.2968, 'lon': 26.4194},
-    'Free State': {'lat': -28.4541, 'lon': 26.8292},
-    'Gauteng': {'lat': -26.2708, 'lon': 28.1123},
-    'KwaZulu-Natal': {'lat': -28.5306, 'lon': 30.8958},
-    'Limpopo': {'lat': -23.4013, 'lon': 29.4179},
-    'Mpumalanga': {'lat': -25.5653, 'lon': 30.5279},
-    'North West': {'lat': -25.8560, 'lon': 25.6403},
-    'Northern Cape': {'lat': -29.0467, 'lon': 21.8569},
-    'Western Cape': {'lat': -33.2278, 'lon': 21.0122}
-}
-
 def calculate_unemployment_rate(subset_df):
     lf = subset_df[subset_df["Status"].isin(["Employed", "Unemployed"])]
     totals = lf.groupby("Status")["Weight"].sum()
@@ -36,11 +23,8 @@ def main():
     print("3. Calculating metrics...")
     overall_rate = calculate_unemployment_rate(df)
     
-    # Province (Add coordinates for the map)
     prov_data = df.groupby('Province').apply(calculate_unemployment_rate).reset_index()
     prov_data.columns = ['Province', 'Unemployment_Rate']
-    prov_data['lat'] = prov_data['Province'].map(lambda x: PROVINCE_COORDS.get(x, {}).get('lat', 0))
-    prov_data['lon'] = prov_data['Province'].map(lambda x: PROVINCE_COORDS.get(x, {}).get('lon', 0))
     prov_data = prov_data.sort_values('Unemployment_Rate', ascending=False)
     
     gender_data = df.groupby('Q13GENDER').apply(calculate_unemployment_rate).reset_index()
@@ -58,7 +42,6 @@ def main():
     edu_data = edu_data[edu_data['Unemployment_Rate'] > 0]
     edu_data = edu_data.sort_values('Unemployment_Rate', ascending=False).head(7)
 
-    print("4. Preparing JSON...")
     dashboard_data = {
         "overall_rate": round(overall_rate, 1),
         "provinces": prov_data.to_dict(orient='records'),
@@ -70,7 +53,7 @@ def main():
     with open('dashboard_data.json', 'w') as f:
         json.dump(dashboard_data, f, indent=4)
         
-    print("✅ Success! Data updated with coordinates.")
+    print("✅ Success!")
 
 if __name__ == "__main__":
     main()

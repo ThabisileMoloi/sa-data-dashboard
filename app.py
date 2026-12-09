@@ -6,7 +6,6 @@ import plotly.express as px
 
 st.set_page_config(page_title="SA Labour Dashboard", layout="wide")
 
-# Custom CSS for the dark theme cards
 st.markdown("""
 <style>
 .kpi-container { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
@@ -28,7 +27,6 @@ st.title("🇿🇦 South Africa Labour Market Dashboard")
 st.markdown("**Data Source:** Quarterly Labour Force Survey (QLFS) 2025 Q3 | *Powered by Stats SA & DataFirst*")
 st.divider()
 
-# KPI Cards
 youth_rate = next(item['Unemployment_Rate'] for item in data['age_groups'] if item['Age_Group'] == '15-24')
 highest_prov = data['provinces'][0]
 female_rate = next(item['Unemployment_Rate'] for item in data['gender'] if item['Gender'] == 'Female')
@@ -44,17 +42,23 @@ html_content = f"""
 st.markdown(html_content, unsafe_allow_html=True)
 st.divider()
 
-# Row 1: Map and Province Bar Chart
 row1_col1, row1_col2 = st.columns([1.2, 1])
 
 with row1_col1:
     st.subheader("🗺️ Provincial Unemployment Heatmap")
     df_map = pd.DataFrame(data['provinces'])
-    # Bubble map sizing based on unemployment rate
-    fig_map = px.scatter_geo(df_map, lat='lat', lon='lon', color='Unemployment_Rate',
-                             hover_name='Province',
-                             color_continuous_scale='Reds', template='plotly_dark',
-                             projection='mercator', scope='africa')
+    
+    # --- THE FIX: Using px.choropleth instead of scatter_geo ---
+    fig_map = px.choropleth(
+        df_map, 
+        locations='Province', 
+        locationmode='country names', 
+        color='Unemployment_Rate',
+        color_continuous_scale='Reds', 
+        template='plotly_dark',
+        labels={'Unemployment_Rate': 'Unemployment Rate (%)'}
+    )
+    # Center the map on South Africa
     fig_map.update_geos(center=dict(lat=-29, lon=24), projection_scale=4, showcountries=True, countrycolor="Gray")
     fig_map.update_layout(margin={"r":0,"t":0,"l":0,"b":0}, coloraxis_showscale=False)
     st.plotly_chart(fig_map, use_container_width=True)
@@ -67,7 +71,6 @@ with row1_col2:
     fig_prov.update_layout(yaxis_title="", xaxis_title="Rate (%)", coloraxis_showscale=False)
     st.plotly_chart(fig_prov, use_container_width=True)
 
-# Row 2: Age and Education
 row2_col1, row2_col2 = st.columns(2)
 
 with row2_col1:
@@ -88,7 +91,6 @@ with row2_col2:
 
 st.divider()
 
-# Row 3: Gender and Raw Data Table
 row3_col1, row3_col2 = st.columns([1, 2])
 
 with row3_col1:
