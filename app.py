@@ -6,7 +6,6 @@ import plotly.express as px
 
 st.set_page_config(page_title="SA Labour Dashboard", layout="wide")
 
-# CSS for the 5 KPI Cards
 st.markdown("""
 <style>
 .kpi-container { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
@@ -24,21 +23,33 @@ def load_data():
 
 df_raw = load_data()
 
-# --- SIDEBAR FILTERS ---
+# --- SIDEBAR FILTERS (CHECKBOXES) ---
 st.sidebar.header("🎛️ Dashboard Filters")
-selected_province = st.sidebar.multiselect("Select Province", df_raw['Province'].unique(), default=df_raw['Province'].unique())
-selected_gender = st.sidebar.multiselect("Select Gender", df_raw['Gender'].unique(), default=df_raw['Gender'].unique())
-selected_race = st.sidebar.multiselect("Select Population Group", df_raw['Race'].unique(), default=df_raw['Race'].unique())
+
+# Province Checkboxes
+st.sidebar.subheader("Province")
+all_provinces = sorted(df_raw['Province'].unique())
+selected_provinces = [prov for prov in all_provinces if st.sidebar.checkbox(prov, value=True)]
+
+# Gender Checkboxes
+st.sidebar.subheader("Gender")
+all_genders = sorted(df_raw['Gender'].unique())
+selected_genders = [gen for gen in all_genders if st.sidebar.checkbox(gen, value=True)]
+
+# Population Group Checkboxes
+st.sidebar.subheader("Population Group")
+all_races = sorted(df_raw['Race'].unique())
+selected_races = [race for race in all_races if st.sidebar.checkbox(race, value=True)]
 
 # Apply filters
 df = df_raw[
-    (df_raw['Province'].isin(selected_province)) & 
-    (df_raw['Gender'].isin(selected_gender)) &
-    (df_raw['Race'].isin(selected_race))
+    (df_raw['Province'].isin(selected_provinces)) & 
+    (df_raw['Gender'].isin(selected_genders)) &
+    (df_raw['Race'].isin(selected_races))
 ]
 
 if df.empty:
-    st.warning("Please select at least one filter option from the sidebar.")
+    st.warning("Please select at least one checkbox from the sidebar.")
     st.stop()
 
 # Helper function
@@ -62,8 +73,6 @@ youth_rate = get_rate(df[age_groups == "15-24"])
 prov_rates = df.groupby('Province').apply(get_rate).reset_index(name='Rate').sort_values('Rate', ascending=False)
 highest_prov = prov_rates.iloc[0] if not prov_rates.empty else {'Province': 'N/A', 'Rate': 0}
 female_rate = get_rate(df[df['Gender'] == 'Female'])
-
-# Total Labour Force (Millions)
 total_lf = df[df["Status"].isin(["Employed", "Unemployed"])]['Weight'].sum() / 1000000
 
 # Render 5 KPI Cards
@@ -123,7 +132,6 @@ with row2_col2:
 
 with row2_col3:
     st.subheader("🏢 By Employment Sector")
-    # Filter out NaN sectors
     df_sector = df[df['Sector'] != 'Nan']
     sector_rates = df_sector.groupby('Sector').apply(get_rate).reset_index(name='Rate').sort_values('Rate', ascending=False).head(6)
     fig_sector = px.bar(sector_rates, x='Sector', y='Rate', color='Rate', color_continuous_scale='Greens', text_auto='.1f', template='plotly_dark')
