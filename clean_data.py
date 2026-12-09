@@ -1,31 +1,41 @@
 
 import pandas as pd
 import json
-import numpy as np
 
 def main():
     print("1. Loading data...")
     df = pd.read_csv("data/qlfs-2025-03.csv", low_memory=False, encoding="latin-1")
     
     print("2. Cleaning data...")
-    # Keep only rows that matter for our dashboard to keep file size small
-    cols_to_keep = ['Status', 'Weight', 'Province', 'Q13GENDER', 'Q14AGE', 'Q17EDUCATION']
-    df = df[cols_to_keep].dropna(subset=['Status', 'Province', 'Q13GENDER', 'Q14AGE'])
+    # Keep the new columns: Q15POPULATION (Race) and Q24APDWRK (Sector)
+    cols_to_keep = ['Status', 'Weight', 'Province', 'Q13GENDER', 'Q14AGE', 'Q17EDUCATION', 'Q15POPULATION', 'Q24APDWRK']
+    
+    # Check if columns exist to prevent errors
+    existing_cols = [c for c in cols_to_keep if c in df.columns]
+    df = df[existing_cols].dropna(subset=['Status', 'Province', 'Q13GENDER', 'Q14AGE'])
+    
     df = df[df['Q14AGE'].between(15, 64)]
 
-    # Rename columns to make them easier to code with
-    df = df.rename(columns={'Q13GENDER': 'Gender', 'Q14AGE': 'Age', 'Q17EDUCATION': 'Education'})
+    # Rename columns
+    df = df.rename(columns={
+        'Q13GENDER': 'Gender', 
+        'Q14AGE': 'Age', 
+        'Q17EDUCATION': 'Education',
+        'Q15POPULATION': 'Race',
+        'Q24APDWRK': 'Sector'
+    })
     
-    # Clean up education text
+    # Clean up text
     df['Education'] = df['Education'].astype(str).str.title()
+    df['Race'] = df['Race'].astype(str).str.title()
+    df['Sector'] = df['Sector'].astype(str).str.title()
 
-    print("3. Exporting raw data for dynamic filtering...")
-    # We save this as a JSON so our Streamlit app can filter it in real-time
+    print("3. Exporting raw data...")
     records = df.to_dict(orient='records')
     with open('dashboard_data.json', 'w') as f:
         json.dump(records, f)
         
-    print("✅ Success! Data exported for interactive dashboard.")
+    print("✅ Success! Data exported with Race and Sector.")
 
 if __name__ == "__main__":
     main()
