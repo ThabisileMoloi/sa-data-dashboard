@@ -1,0 +1,103 @@
+{
+    "overall_rate": 31.9,
+    "provinces": [
+        {
+            "Province": "Eastern Cape",
+            "Unemployment_Rate": 41.156341117181796
+        },
+        {
+            "Province": "North West",
+            "Unemployment_Rate": 38.070845350797
+        },
+        {
+            "Province": "Free State",
+            "Unemployment_Rate": 36.222440643238215
+        },
+        {
+            "Province": "Mpumalanga",
+            "Unemployment_Rate": 34.03737713337083
+        },
+        {
+            "Province": "Gauteng",
+            "Unemployment_Rate": 33.05996481280962
+        },
+        {
+            "Province": "KwaZulu-Natal",
+            "Unemployment_Rate": 31.67467266788076
+        },
+        {
+            "Province": "Northern Cape",
+            "Unemployment_Rate": 31.188069449254407
+        },
+        {
+            "Province": "Limpopo",
+            "Unemployment_Rate": 29.75615081341899
+        },
+        {
+            "Province": "Western Cape",
+            "Unemployment_Rate": 19.728680024244568
+        }
+    ],
+    "gender": [
+        {
+            "Gender": "Female",
+            "Unemployment_Rate": 35.11172274237325
+        },
+        {
+            "Gender": "Male",
+            "Unemployment_Rate": 29.290539487939526
+        }
+    ],
+    "age_groups": [
+        {
+            "Age_Group": "15-24",
+            "Unemployment_Rate": 58.463390108963765
+        },
+        {
+            "Age_Group": "25-34",
+            "Unemployment_Rate": 38.35546525994377
+        },
+        {
+            "Age_Group": "35-44",
+            "Unemployment_Rate": 27.812622416665327
+        },
+        {
+            "Age_Group": "45-54",
+            "Unemployment_Rate": 21.032292567580598
+        },
+        {
+            "Age_Group": "55-64",
+            "Unemployment_Rate": 13.038525894541023
+        }
+    ],
+    "education": [
+        {
+            "Education": "Grade R/0",
+            "Unemployment_Rate": 49.344866813809816
+        },
+        {
+            "Education": "Grade 9/Standard 7/Form 2/Aet 4",
+            "Unemployment_Rate": 40.82480180067404
+        },
+        {
+            "Education": "Grade 11/Standard 9/Form 4",
+            "Unemployment_Rate": 40.04243053432776
+        },
+        {
+            "Education": "Ntc Ii/N2/Nic/(V) Level 3",
+            "Unemployment_Rate": 38.566760865995455
+        },
+        {
+            "Education": "Grade 10/Standard 8/Form 3",
+            "Unemployment_Rate": 38.4742349792245
+        },
+        {
+            "Education": "Ntc L/N1/Nic/(V) Level 2",
+            "Unemployment_Rate": 37.148181229280304
+        },
+        {
+            "Education": "Grade 8/Standard 6/Form 1",
+            "Unemployment_Rate": 36.64530388698372
+        }
+    ]
+}

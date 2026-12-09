@@ -1,0 +1,15 @@
+
+# Environments
+venv/
+env/
+
+# Raw Data (We don't want the massive CSV on GitHub)
+data/qlfs-2025-03.csv
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Mac/Windows system files
+.DS_Store
+Thumbs.db
