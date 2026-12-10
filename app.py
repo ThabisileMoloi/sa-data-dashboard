@@ -199,4 +199,4 @@ with tab4:
     st.plotly_chart(fig_ml, use_container_width=True)
     st.info(f"**Model Output:** The Linear Regression model predicts youth unemployment will be **{forecast[0]:.1f}%** in Q4 2025 and **{forecast[1]:.1f}%** in Q1 2026 based on current trajectories.")
 
-st.markdown('<div class="footer">Built with ❤️ using Python, Streamlit & Plotly | Data from Statistics South Africa</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">Dashboard by Thabisile Moloi | Data from Statistics South Africa</div>', unsafe_allow_html=True)
