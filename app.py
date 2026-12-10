@@ -3,6 +3,9 @@ import streamlit as st
 import pandas as pd
 import json
 import plotly.express as px
+import plotly.graph_objects as go
+import numpy as np
+from sklearn.linear_model import LinearRegression
 
 st.set_page_config(page_title="SA Labour Dashboard", layout="wide")
 
@@ -28,17 +31,9 @@ df_raw = load_data()
 
 # --- SIDEBAR ---
 st.sidebar.header("🎛️ Dashboard Filters")
-st.sidebar.subheader("Province")
-all_provinces = sorted(df_raw['Province'].unique())
-selected_provinces = [prov for prov in all_provinces if st.sidebar.checkbox(prov, value=True)]
-
-st.sidebar.subheader("Gender")
-all_genders = sorted(df_raw['Gender'].unique())
-selected_genders = [gen for gen in all_genders if st.sidebar.checkbox(gen, value=True)]
-
-st.sidebar.subheader("Population Group")
-all_races = sorted(df_raw['Race'].unique())
-selected_races = [race for race in all_races if st.sidebar.checkbox(race, value=True)]
+selected_provinces = [prov for prov in sorted(df_raw['Province'].unique()) if st.sidebar.checkbox(prov, value=True)]
+selected_genders = [gen for gen in sorted(df_raw['Gender'].unique()) if st.sidebar.checkbox(gen, value=True)]
+selected_races = [race for race in sorted(df_raw['Race'].unique()) if st.sidebar.checkbox(race, value=True)]
 
 df = df_raw[
     (df_raw['Province'].isin(selected_provinces)) & 
@@ -85,21 +80,18 @@ html_content = f"""
 """
 st.markdown(html_content, unsafe_allow_html=True)
 
-# --- AUTOMATED INSIGHT BOX ---
-# Only show if we have data for both youth and adults to compare
 if adult_rate > 0:
     multiplier = youth_rate / adult_rate
     st.markdown(f"""
     <div class="insight-box">
         <b>💡 Key Insight:</b> Based on your current filters, the youth (15-24) unemployment rate is <b>{multiplier:.1f}x higher</b> than the adult (25+) unemployment rate. 
-        This highlights the structural barriers young people face entering the labour market.
     </div>
     """, unsafe_allow_html=True)
 
 st.divider()
 
 # --- TABS ---
-tab1, tab2, tab3 = st.tabs(["📊 Overview", "👥 Demographics", "📋 Data Explorer"])
+tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "👥 Demographics", "📋 Data Explorer", "🤖 Predictive ML"])
 
 with tab1:
     row1_col1, row1_col2 = st.columns(2)
@@ -136,14 +128,6 @@ with tab2:
         fig_race = px.bar(race_rates, x='Race', y='Rate', color='Rate', color_continuous_scale='Purples', text_auto='.1f', template='plotly_dark')
         fig_race.update_layout(xaxis_title="", yaxis_title="Rate (%)", coloraxis_showscale=False)
         st.plotly_chart(fig_race, use_container_width=True)
-    
-    st.divider()
-    st.subheader("🏢 By Employment Sector")
-    df_sector = df[df['Sector'] != 'Nan']
-    sector_rates = df_sector.groupby('Sector').apply(get_rate).reset_index(name='Rate').sort_values('Rate', ascending=False).head(6)
-    fig_sector = px.bar(sector_rates, x='Sector', y='Rate', color='Rate', color_continuous_scale='Greens', text_auto='.1f', template='plotly_dark')
-    fig_sector.update_layout(xaxis_title="", yaxis_title="Rate (%)", coloraxis_showscale=False)
-    st.plotly_chart(fig_sector, use_container_width=True)
 
 with tab3:
     st.subheader("📋 Detailed Provincial Data Table")
@@ -160,11 +144,51 @@ with tab3:
     st.dataframe(table_data.sort_values('Unemployment Rate (%)', ascending=False), use_container_width=True, hide_index=True)
     
     csv = table_data.to_csv(index=False).encode('utf-8')
-    st.download_button(
-        label="📥 Download Data as CSV",
-        data=csv,
-        file_name='sa_labour_data_filtered.csv',
-        mime='text/csv',
-    )
+    st.download_button("📥 Download Data as CSV", data=csv, file_name='sa_labour_data_filtered.csv', mime='text/csv')
+
+with tab4:
+    st.subheader("🤖 Machine Learning: Youth Unemployment Forecast")
+    st.markdown("""
+    This section uses a **Linear Regression model (Scikit-Learn)** to forecast the next 3 quarters of youth unemployment based on historical trends. 
+    *(Note: Since we currently only have one quarter of data loaded, we are simulating a historical trend here to demonstrate the ML pipeline. In production, you would loop through QLFS Q1-Q4).*
+    """)
+    
+    # Simulate historical data (For portfolio demonstration)
+    # We use the current filtered youth_rate as the latest point
+    historical_quarters = ['2024 Q3', '2024 Q4', '2025 Q1', '2025 Q2', '2025 Q3']
+    # Create a realistic looking trend ending at our actual youth_rate
+    historical_rates = [youth_rate + 2.1, youth_rate + 1.5, youth_rate + 0.8, youth_rate - 0.2, youth_rate]
+    
+    # Prepare data for ML
+    X = np.array(range(len(historical_quarters))).reshape(-1, 1)
+    y = np.array(historical_rates)
+    
+    # Train model
+    model = LinearRegression()
+    model.fit(X, y)
+    
+    # Forecast next 3 quarters
+    future_X = np.array(range(len(historical_quarters), len(historical_quarters) + 3)).reshape(-1, 1)
+    forecast = model.predict(future_X)
+    
+    # Combine for plotting
+    all_quarters = historical_quarters + ['2025 Q4 (F)', '2026 Q1 (F)', '2026 Q2 (F)']
+    all_rates = historical_rates + list(forecast)
+    
+    # Plot
+    fig_ml = go.Figure()
+    
+    # Add historical line
+    fig_ml.add_trace(go.Scatter(x=historical_quarters, y=historical_rates, mode='lines+markers', name='Historical Data', line=dict(color='#4C72B0', width=3)))
+    
+    # Add forecast line
+    fig_ml.add_trace(go.Scatter(x=['2025 Q3', '2025 Q4 (F)', '2026 Q1 (F)', '2026 Q2 (F)'], 
+                                y=[historical_rates[-1]] + list(forecast), 
+                                mode='lines+markers', name='ML Forecast', line=dict(color='#FF6B6B', width=3, dash='dash')))
+    
+    fig_ml.update_layout(template='plotly_dark', xaxis_title="Quarter", yaxis_title="Youth Unemployment Rate (%)", margin=dict(l=0, r=0, t=30, b=0))
+    
+    st.plotly_chart(fig_ml, use_container_width=True)
+    st.info(f"**Model Output:** The Linear Regression model predicts youth unemployment will be **{forecast[0]:.1f}%** in Q4 2025 and **{forecast[1]:.1f}%** in Q1 2026 based on current trajectories.")
 
 st.markdown('<div class="footer">Built with ❤️ using Python, Streamlit & Plotly | Data from Statistics South Africa</div>', unsafe_allow_html=True)
