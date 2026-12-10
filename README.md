@@ -3,6 +3,11 @@
 An interactive, full-stack data dashboard analyzing the **Quarterly Labour Force Survey (QLFS) 2025 Q3**, sourced from Statistics South Africa via DataFirst.
 
 **🔗 [View the Live Dashboard Here](https://sa-data-dashboard-e4ziavtv3asg-mkq6h3hzw.streamlit.app/)**
+### Dashboard Preview
+![Overview](dashboard-preview.png)
+
+### Machine Learning Forecast
+![ML Forecast](dashboard-ml.png)
 
 ## Project Overview
 This project processes raw, weighted microdata (over 30,000 rows) from Stats SA to visualize and forecast the unemployment crisis in South Africa. It features dynamic filtering, interactive charts, a downloadable data table, and a Machine Learning forecasting model.
