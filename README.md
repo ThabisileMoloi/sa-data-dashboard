@@ -2,7 +2,7 @@
 
 An interactive, full-stack data dashboard analyzing the **Quarterly Labour Force Survey (QLFS) 2025 Q3**, sourced from Statistics South Africa via DataFirst.
 
-**🔗 [View the Live Dashboard Here](https://sa-data-dashboard-e4ziavtv3asg-mkq6h3hzw.streamlit.app/)**
+**🔗 [View the Live Dashboard Here](https://sa-labour-dashboard.streamlit.app/)**
 ### Dashboard Preview
 ![Overview](dashboard-preview.png)
 
