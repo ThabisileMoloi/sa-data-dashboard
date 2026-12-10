@@ -47,10 +47,18 @@ df_raw = load_data()
 
 # --- SIDEBAR ---
 st.sidebar.header("🎛️ Dashboard Filters")
+
+# --- ADDED SUBHEADERS BACK HERE ---
+st.sidebar.subheader("Province")
 selected_provinces = [prov for prov in sorted(df_raw['Province'].unique()) if st.sidebar.checkbox(prov, value=True)]
+
+st.sidebar.subheader("Gender")
 selected_genders = [gen for gen in sorted(df_raw['Gender'].unique()) if st.sidebar.checkbox(gen, value=True)]
+
+st.sidebar.subheader("Population Group")
 selected_races = [race for race in sorted(df_raw['Race'].unique()) if st.sidebar.checkbox(race, value=True)]
 
+# Apply filters
 df = df_raw[
     (df_raw['Province'].isin(selected_provinces)) & 
     (df_raw['Gender'].isin(selected_genders)) &
@@ -113,7 +121,6 @@ with tab1:
     row1_col1, row1_col2 = st.columns(2)
     with row1_col1:
         st.subheader("📍 By Province")
-        # Use neon colors for chart
         fig_prov = px.bar(prov_rates.sort_values('Rate', ascending=True), x='Rate', y='Province', orientation='h', color='Rate', color_continuous_scale=['#00FFFF', '#FF00FF'], text_auto='.1f', template='plotly_dark')
         fig_prov.update_layout(yaxis_title="", xaxis_title="Rate (%)", coloraxis_showscale=False, margin=dict(l=0, r=0, t=30, b=0), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_prov, use_container_width=True)
