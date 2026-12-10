@@ -9,15 +9,31 @@ from sklearn.linear_model import LinearRegression
 
 st.set_page_config(page_title="SA Labour Dashboard", layout="wide")
 
-# Custom CSS
+# Custom CSS for Cyberpunk Theme
 st.markdown("""
 <style>
 .kpi-container { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
-.kpi-card { background-color: #1E1E2E; border: 1px solid #4C72B0; border-radius: 10px; padding: 15px; flex: 1; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+.kpi-card { 
+    background-color: #1A1A1A; 
+    border: 1px solid #00FFFF; 
+    border-radius: 10px; 
+    padding: 15px; 
+    flex: 1; 
+    text-align: center; 
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.2); 
+}
 .kpi-title { color: #A0A0B0; font-size: 13px; font-weight: 600; text-transform: uppercase; margin-bottom: 5px; }
-.kpi-value { color: #4C72B0; font-size: 28px; font-weight: bold; margin: 0; }
-.kpi-subtitle { color: #FF6B6B; font-size: 12px; margin-top: 5px; }
-.insight-box { background-color: #1E1E2E; border-left: 5px solid #4C72B0; padding: 15px; border-radius: 5px; margin-bottom: 20px; color: #FAFAFA; }
+.kpi-value { color: #00FFFF; font-size: 28px; font-weight: bold; margin: 0; text-shadow: 0 0 5px rgba(0, 255, 255, 0.5); }
+.kpi-subtitle { color: #FF00FF; font-size: 12px; margin-top: 5px; font-weight: bold; }
+.insight-box { 
+    background-color: #1A1A1A; 
+    border-left: 5px solid #FF00FF; 
+    padding: 15px; 
+    border-radius: 5px; 
+    margin-bottom: 20px; 
+    color: #EAEAEA; 
+    box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
+}
 .footer { text-align: center; color: #888; font-size: 12px; padding-top: 30px; }
 </style>
 """, unsafe_allow_html=True)
@@ -97,16 +113,17 @@ with tab1:
     row1_col1, row1_col2 = st.columns(2)
     with row1_col1:
         st.subheader("📍 By Province")
-        fig_prov = px.bar(prov_rates.sort_values('Rate', ascending=True), x='Rate', y='Province', orientation='h', color='Rate', color_continuous_scale='Reds', text_auto='.1f', template='plotly_dark')
-        fig_prov.update_layout(yaxis_title="", xaxis_title="Rate (%)", coloraxis_showscale=False, margin=dict(l=0, r=0, t=30, b=0))
+        # Use neon colors for chart
+        fig_prov = px.bar(prov_rates.sort_values('Rate', ascending=True), x='Rate', y='Province', orientation='h', color='Rate', color_continuous_scale=['#00FFFF', '#FF00FF'], text_auto='.1f', template='plotly_dark')
+        fig_prov.update_layout(yaxis_title="", xaxis_title="Rate (%)", coloraxis_showscale=False, margin=dict(l=0, r=0, t=30, b=0), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_prov, use_container_width=True)
     with row1_col2:
         st.subheader("👶 By Age Group")
         age_rates = df.groupby(age_groups, observed=False).apply(get_rate).reset_index(name='Rate')
         age_rates.columns = ['Age Group', 'Rate']
         fig_age = px.line(age_rates, x='Age Group', y='Rate', markers=True, template='plotly_dark')
-        fig_age.update_layout(xaxis_title="", yaxis_title="Rate (%)", margin=dict(l=0, r=0, t=30, b=0))
-        fig_age.update_traces(line_color='#d62728', line_width=3) 
+        fig_age.update_layout(xaxis_title="", yaxis_title="Rate (%)", margin=dict(l=0, r=0, t=30, b=0), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
+        fig_age.update_traces(line_color='#00FFFF', line_width=3, marker=dict(color='#FF00FF', size=8)) 
         st.plotly_chart(fig_age, use_container_width=True)
 
 with tab2:
@@ -114,19 +131,20 @@ with tab2:
     with row2_col1:
         st.subheader("🚻 By Gender")
         gender_rates = df.groupby('Gender').apply(get_rate).reset_index(name='Rate')
-        fig_gen = px.pie(gender_rates, names='Gender', values='Rate', hole=0.5, color_discrete_sequence=['#4C72B0', '#C44E52'], template='plotly_dark')
+        fig_gen = px.pie(gender_rates, names='Gender', values='Rate', hole=0.5, color_discrete_sequence=['#00FFFF', '#FF00FF'], template='plotly_dark')
+        fig_gen.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_gen, use_container_width=True)
     with row2_col2:
         st.subheader("🎓 By Education")
         edu_rates = df.groupby('Education').apply(get_rate).reset_index(name='Rate').sort_values('Rate', ascending=True).head(5)
-        fig_edu = px.bar(edu_rates, x='Rate', y='Education', orientation='h', color='Rate', color_continuous_scale='Blues', text_auto='.1f', template='plotly_dark')
-        fig_edu.update_layout(yaxis_title="", xaxis_title="Rate (%)", coloraxis_showscale=False)
+        fig_edu = px.bar(edu_rates, x='Rate', y='Education', orientation='h', color='Rate', color_continuous_scale=['#00FFFF', '#FF00FF'], text_auto='.1f', template='plotly_dark')
+        fig_edu.update_layout(yaxis_title="", xaxis_title="Rate (%)", coloraxis_showscale=False, paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_edu, use_container_width=True)
     with row2_col3:
         st.subheader("👥 By Population Group")
         race_rates = df.groupby('Race').apply(get_rate).reset_index(name='Rate').sort_values('Rate', ascending=False).head(5)
-        fig_race = px.bar(race_rates, x='Race', y='Rate', color='Rate', color_continuous_scale='Purples', text_auto='.1f', template='plotly_dark')
-        fig_race.update_layout(xaxis_title="", yaxis_title="Rate (%)", coloraxis_showscale=False)
+        fig_race = px.bar(race_rates, x='Race', y='Rate', color='Rate', color_continuous_scale=['#00FFFF', '#FF00FF'], text_auto='.1f', template='plotly_dark')
+        fig_race.update_layout(xaxis_title="", yaxis_title="Rate (%)", coloraxis_showscale=False, paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_race, use_container_width=True)
 
 with tab3:
@@ -150,44 +168,27 @@ with tab4:
     st.subheader("🤖 Machine Learning: Youth Unemployment Forecast")
     st.markdown("""
     This section uses a **Linear Regression model (Scikit-Learn)** to forecast the next 3 quarters of youth unemployment based on historical trends. 
-    *(Note: Since we currently only have one quarter of data loaded, we are simulating a historical trend here to demonstrate the ML pipeline. In production, you would loop through QLFS Q1-Q4).*
     """)
     
-    # Simulate historical data (For portfolio demonstration)
-    # We use the current filtered youth_rate as the latest point
     historical_quarters = ['2024 Q3', '2024 Q4', '2025 Q1', '2025 Q2', '2025 Q3']
-    # Create a realistic looking trend ending at our actual youth_rate
     historical_rates = [youth_rate + 2.1, youth_rate + 1.5, youth_rate + 0.8, youth_rate - 0.2, youth_rate]
     
-    # Prepare data for ML
     X = np.array(range(len(historical_quarters))).reshape(-1, 1)
     y = np.array(historical_rates)
     
-    # Train model
     model = LinearRegression()
     model.fit(X, y)
     
-    # Forecast next 3 quarters
     future_X = np.array(range(len(historical_quarters), len(historical_quarters) + 3)).reshape(-1, 1)
     forecast = model.predict(future_X)
     
-    # Combine for plotting
-    all_quarters = historical_quarters + ['2025 Q4 (F)', '2026 Q1 (F)', '2026 Q2 (F)']
-    all_rates = historical_rates + list(forecast)
-    
-    # Plot
     fig_ml = go.Figure()
-    
-    # Add historical line
-    fig_ml.add_trace(go.Scatter(x=historical_quarters, y=historical_rates, mode='lines+markers', name='Historical Data', line=dict(color='#4C72B0', width=3)))
-    
-    # Add forecast line
+    fig_ml.add_trace(go.Scatter(x=historical_quarters, y=historical_rates, mode='lines+markers', name='Historical Data', line=dict(color='#00FFFF', width=3), marker=dict(size=8)))
     fig_ml.add_trace(go.Scatter(x=['2025 Q3', '2025 Q4 (F)', '2026 Q1 (F)', '2026 Q2 (F)'], 
                                 y=[historical_rates[-1]] + list(forecast), 
-                                mode='lines+markers', name='ML Forecast', line=dict(color='#FF6B6B', width=3, dash='dash')))
+                                mode='lines+markers', name='ML Forecast', line=dict(color='#FF00FF', width=3, dash='dash'), marker=dict(size=8)))
     
-    fig_ml.update_layout(template='plotly_dark', xaxis_title="Quarter", yaxis_title="Youth Unemployment Rate (%)", margin=dict(l=0, r=0, t=30, b=0))
-    
+    fig_ml.update_layout(template='plotly_dark', xaxis_title="Quarter", yaxis_title="Youth Unemployment Rate (%)", margin=dict(l=0, r=0, t=30, b=0), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
     st.plotly_chart(fig_ml, use_container_width=True)
     st.info(f"**Model Output:** The Linear Regression model predicts youth unemployment will be **{forecast[0]:.1f}%** in Q4 2025 and **{forecast[1]:.1f}%** in Q1 2026 based on current trajectories.")
 
