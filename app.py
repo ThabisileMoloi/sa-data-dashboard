@@ -9,7 +9,7 @@ from sklearn.linear_model import LinearRegression
 
 st.set_page_config(page_title="SA Labour Dashboard", layout="wide")
 
-# Custom CSS for Executive Slate Theme
+# Custom CSS for Executive Slate Theme (No Emojis)
 st.markdown("""
 <style>
 .kpi-container { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
@@ -46,7 +46,7 @@ def load_data():
 df_raw = load_data()
 
 # --- SIDEBAR ---
-st.sidebar.header("🎛️ Dashboard Filters")
+st.sidebar.header("Dashboard Filters")
 
 st.sidebar.subheader("Province")
 selected_provinces = [prov for prov in sorted(df_raw['Province'].unique()) if st.sidebar.checkbox(prov, value=True)]
@@ -77,7 +77,7 @@ def get_rate(subset):
     return (unemployed / total) * 100 if total > 0 else 0.0
 
 # Header
-st.title("🇿🇦 South Africa Labour Market Dashboard")
+st.title("South Africa Labour Market Dashboard")
 st.markdown("**Data Source:** Quarterly Labour Force Survey (QLFS) 2025 Q3 | *Powered by Stats SA & DataFirst*")
 st.divider()
 
@@ -107,25 +107,24 @@ if adult_rate > 0:
     multiplier = youth_rate / adult_rate
     st.markdown(f"""
     <div class="insight-box">
-        <b>💡 Key Insight:</b> Based on your current filters, the youth (15-24) unemployment rate is <b>{multiplier:.1f}x higher</b> than the adult (25+) unemployment rate. 
+        <b>Key Insight:</b> Based on your current filters, the youth (15-24) unemployment rate is <b>{multiplier:.1f}x higher</b> than the adult (25+) unemployment rate. 
     </div>
     """, unsafe_allow_html=True)
 
 st.divider()
 
 # --- TABS ---
-tab1, tab2, tab3, tab4 = st.tabs(["📊 Overview", "👥 Demographics", "📋 Data Explorer", "🤖 Predictive ML"])
+tab1, tab2, tab3, tab4 = st.tabs(["Overview", "Demographics", "Data Explorer", "Predictive ML"])
 
 with tab1:
     row1_col1, row1_col2 = st.columns(2)
     with row1_col1:
-        st.subheader("📍 By Province")
-        # Gold/Slate charts
+        st.subheader("By Province")
         fig_prov = px.bar(prov_rates.sort_values('Rate', ascending=True), x='Rate', y='Province', orientation='h', color='Rate', color_continuous_scale='YlOrBr', text_auto='.1f', template='plotly_dark')
         fig_prov.update_layout(yaxis_title="", xaxis_title="Rate (%)", coloraxis_showscale=False, margin=dict(l=0, r=0, t=30, b=0), paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_prov, use_container_width=True)
     with row1_col2:
-        st.subheader("👶 By Age Group")
+        st.subheader("By Age Group")
         age_rates = df.groupby(age_groups, observed=False).apply(get_rate).reset_index(name='Rate')
         age_rates.columns = ['Age Group', 'Rate']
         fig_age = px.line(age_rates, x='Age Group', y='Rate', markers=True, template='plotly_dark')
@@ -136,26 +135,26 @@ with tab1:
 with tab2:
     row2_col1, row2_col2, row2_col3 = st.columns(3)
     with row2_col1:
-        st.subheader("🚻 By Gender")
+        st.subheader("By Gender")
         gender_rates = df.groupby('Gender').apply(get_rate).reset_index(name='Rate')
         fig_gen = px.pie(gender_rates, names='Gender', values='Rate', hole=0.5, color_discrete_sequence=['#FFD700', '#A0AABF'], template='plotly_dark')
         fig_gen.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_gen, use_container_width=True)
     with row2_col2:
-        st.subheader("🎓 By Education")
+        st.subheader("By Education")
         edu_rates = df.groupby('Education').apply(get_rate).reset_index(name='Rate').sort_values('Rate', ascending=True).head(5)
         fig_edu = px.bar(edu_rates, x='Rate', y='Education', orientation='h', color='Rate', color_continuous_scale='YlOrBr', text_auto='.1f', template='plotly_dark')
         fig_edu.update_layout(yaxis_title="", xaxis_title="Rate (%)", coloraxis_showscale=False, paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_edu, use_container_width=True)
     with row2_col3:
-        st.subheader("👥 By Population Group")
+        st.subheader("By Population Group")
         race_rates = df.groupby('Race').apply(get_rate).reset_index(name='Rate').sort_values('Rate', ascending=False).head(5)
         fig_race = px.bar(race_rates, x='Race', y='Rate', color='Rate', color_continuous_scale='YlOrBr', text_auto='.1f', template='plotly_dark')
         fig_race.update_layout(xaxis_title="", yaxis_title="Rate (%)", coloraxis_showscale=False, paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)')
         st.plotly_chart(fig_race, use_container_width=True)
 
 with tab3:
-    st.subheader("📋 Detailed Provincial Data Table")
+    st.subheader("Detailed Provincial Data Table")
     table_data = df.groupby('Province').apply(lambda x: pd.Series({
         'Employed (Millions)': x.loc[x['Status'] == 'Employed', 'Weight'].sum() / 1e6,
         'Unemployed (Millions)': x.loc[x['Status'] == 'Unemployed', 'Weight'].sum() / 1e6,
@@ -169,10 +168,10 @@ with tab3:
     st.dataframe(table_data.sort_values('Unemployment Rate (%)', ascending=False), use_container_width=True, hide_index=True)
     
     csv = table_data.to_csv(index=False).encode('utf-8')
-    st.download_button("📥 Download Data as CSV", data=csv, file_name='sa_labour_data_filtered.csv', mime='text/csv')
+    st.download_button("Download Data as CSV", data=csv, file_name='sa_labour_data_filtered.csv', mime='text/csv')
 
 with tab4:
-    st.subheader("🤖 Machine Learning: Youth Unemployment Forecast")
+    st.subheader("Machine Learning: Youth Unemployment Forecast")
     st.markdown("""
     This section uses a **Linear Regression model (Scikit-Learn)** to forecast the next 3 quarters of youth unemployment based on historical trends. 
     """)
