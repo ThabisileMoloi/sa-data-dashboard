@@ -1,8 +1,8 @@
 
 [theme]
-base="light"
-primaryColor="#1F4E78" 
-backgroundColor="#FFFFFF"
-secondaryBackgroundColor="#F0F2F6"
-textColor="#31333F"
+base="dark"
+primaryColor="#FFD700" 
+backgroundColor="#1E232E"
+secondaryBackgroundColor="#2A303C"
+textColor="#F5F5F5"
 font="sans serif"
